@@ -1,0 +1,125 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Mantle — Global Capital Markets. Onchain.</title>
+<style>
+  * { margin:0; padding:0; box-sizing:border-box; }
+  html { background:#000; }
+  body { background:#000; color:#fff; font-family:"Helvetica Neue", Arial, sans-serif; overflow-x:hidden; }
+  #globe { position:fixed; inset:0; z-index:0; }
+  .vignette { position:fixed; inset:0; z-index:1; pointer-events:none;
+    background:radial-gradient(ellipse at 50% 42%, transparent 45%, rgba(0,0,0,.55) 100%); }
+  main { position:relative; z-index:2; }
+  section { min-height:100vh; display:flex; flex-direction:column; justify-content:center;
+    padding:0 9vw; max-width:1280px; margin:0 auto; }
+  .kicker { color:#a6f750; font-size:15px; font-weight:700; letter-spacing:.42em; text-transform:uppercase; margin-bottom:26px; }
+  h1 { font-size:104px; line-height:.98; font-weight:800; letter-spacing:-.02em; }
+  h2 { font-size:64px; line-height:1.04; font-weight:800; letter-spacing:-.015em; max-width:15ch; }
+  .sub { margin-top:28px; font-size:24px; line-height:1.45; color:rgba(255,255,255,.72); max-width:34ch; font-weight:400; }
+  .big { font-size:120px; font-weight:800; color:#a6f750; letter-spacing:-.02em; line-height:1; }
+  .fade { opacity:0; transform:translateY(46px); transition:opacity .9s ease, transform .9s cubic-bezier(.2,.6,.2,1); }
+  .fade.in { opacity:1; transform:none; }
+  .hero { align-items:center; text-align:center; padding:0 4vw; }
+  .hero .sub { margin-left:auto; margin-right:auto; }
+  .logo { display:flex; align-items:center; gap:12px; font-weight:800; font-size:22px; letter-spacing:.28em; margin-bottom:44px; }
+  .logo .dot { width:15px; height:15px; border-radius:50%; background:#a6f750; box-shadow:0 0 18px #a6f750; }
+  .card { background:rgba(255,255,255,.05); border:1px solid rgba(166,247,80,.35); border-radius:24px;
+    padding:52px 56px; backdrop-filter: blur(6px); max-width:760px; }
+  .card h2 { font-size:46px; max-width:none; }
+  .card p { margin-top:18px; font-size:20px; line-height:1.5; color:rgba(255,255,255,.75); }
+  .btns { margin-top:34px; display:flex; gap:16px; }
+  .btn { padding:15px 30px; border-radius:999px; font-size:17px; font-weight:700; }
+  .btn.solid { background:#a6f750; color:#04140a; }
+  .btn.ghost { border:1.5px solid rgba(255,255,255,.5); color:#fff; }
+  .foot { text-align:center; color:rgba(255,255,255,.4); font-size:15px; letter-spacing:.3em; text-transform:uppercase; padding:60px 0 90px; }
+</style>
+</head>
+<body>
+<canvas id="globe"></canvas>
+<div class="vignette"></div>
+<main>
+  <section class="hero">
+    <div class="logo fade"><span class="dot"></span>MANTLE</div>
+    <h1 class="fade">Global capital<br>markets. Onchain.</h1>
+    <p class="sub fade">The distribution layer connecting traditional finance to the onchain world.</p>
+  </section>
+  <section>
+    <div class="kicker fade">Lending</div>
+    <h2 class="fade">Aave on Mantle grew faster than any Aave market before it.</h2>
+    <p class="sub fade">Institutional-grade lending, live on Mantle from day one.</p>
+  </section>
+  <section>
+    <div class="kicker fade">Tokenized Assets</div>
+    <div class="big fade">Record highs.</div>
+    <p class="sub fade">Tokenized real-world assets on Mantle reached all-time highs in 2026.</p>
+  </section>
+  <section>
+    <div class="kicker fade">Mantle Vault × Bybit</div>
+    <h2 class="fade">Bybit's stablecoin yield, brought onchain.</h2>
+    <p class="sub fade">Mantle Vault takes exchange-grade yield and makes it composable onchain.</p>
+  </section>
+  <section>
+    <div class="kicker fade">USDG × Paxos</div>
+    <h2 class="fade">Paxos made USDG native to Mantle.</h2>
+    <p class="sub fade">A regulated global dollar, native on Mantle for payments and DeFi.</p>
+  </section>
+  <section>
+    <div class="kicker fade">Governance</div>
+    <h2 class="fade">MIP-36 proposed Halo Prime as an issuer partner.</h2>
+    <p class="sub fade">The issuer network behind tokenized assets keeps expanding.</p>
+  </section>
+  <section>
+    <div class="card fade">
+      <div class="kicker" style="margin-bottom:18px;">Mantle Voices</div>
+      <h2>2026 was Mantle's breakout year.</h2>
+      <p>Aave on Mantle grew faster than any Aave market before it, tokenized assets hit record highs, and USDG went native through Paxos. This is what real adoption looks like.</p>
+      <div class="btns"><span class="btn solid">Read the announcement</span><span class="btn ghost">Submit your entry</span></div>
+    </div>
+  </section>
+  <div class="foot">Mantle — 2026</div>
+</main>
+<script>
+  // dotted particle sphere (canvas 2D projection)
+  const cv = document.getElementById('globe'), ctx = cv.getContext('2d');
+  let W, H;
+  function size(){ W = cv.width = innerWidth; H = cv.height = innerHeight; }
+  size(); addEventListener('resize', size);
+  const N = 900, pts = [];
+  const GA = Math.PI * (3 - Math.sqrt(5));
+  for (let i = 0; i < N; i++) {
+    const y = 1 - (i / (N - 1)) * 2, r = Math.sqrt(1 - y * y), t = GA * i;
+    pts.push([Math.cos(t) * r, y, Math.sin(t) * r]);
+  }
+  let rot = 0;
+  function draw(){
+    ctx.clearRect(0, 0, W, H);
+    const prog = scrollY / (document.body.scrollHeight - innerHeight);
+    const R = Math.min(W, H) * (0.30 + 0.16 * prog);
+    const cx = W * (0.5 + 0.16 * Math.sin(prog * Math.PI));
+    const cy = H * 0.46;
+    rot += 0.0026;
+    const tilt = 0.42, cr = Math.cos(rot), sr = Math.sin(rot), ct = Math.cos(tilt), st = Math.sin(tilt);
+    for (const [x, y, z] of pts) {
+      const x1 = x * cr - z * sr, z1 = x * sr + z * cr;
+      const y2 = y * ct - z1 * st, z2 = y * st + z1 * ct;
+      const px = cx + x1 * R, py = cy + y2 * R;
+      const depth = (z2 + 1) / 2;               // 0 back, 1 front
+      const a = 0.10 + 0.75 * depth;
+      const s = 0.8 + 1.7 * depth;
+      ctx.beginPath();
+      ctx.fillStyle = 'rgba(166,247,80,' + a.toFixed(3) + ')';
+      ctx.arc(px, py, s, 0, 6.2832);
+      ctx.fill();
+    }
+    requestAnimationFrame(draw);
+  }
+  draw();
+  // scroll reveal
+  const io = new IntersectionObserver(es => es.forEach(e => {
+    if (e.isIntersecting) e.target.classList.add('in');
+  }), { threshold: 0.35 });
+  document.querySelectorAll('.fade').forEach(el => io.observe(el));
+</script>
+</body>
+</html>
